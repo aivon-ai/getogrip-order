@@ -1,0 +1,7 @@
+# 강사용·작업용 파일은 올리지 않음: 교안(index.html)과 실습 파일만 공개
+*
+!.gitignore
+!.nojekyll
+!index.html
+!practice/
+!practice/**

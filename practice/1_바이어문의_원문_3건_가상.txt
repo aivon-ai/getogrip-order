@@ -1,0 +1,57 @@
+﻿> **교육용 가상 자료입니다.** 실제 ㈜게토그립·협력사·바이어의 정보가 아닙니다.
+
+# 바이어 문의 원문 3건 (1교시 실습용)
+
+각 문의에서 제품·수량·사이즈·색상·소재·인증·포장·납기·목표가·결제조건을 표로 정리하고, 원문에 없는 항목은 '확인 필요'로 표시하세요.
+
+---
+
+## INQ-001 (영어 이메일, 2026-10-26 수신)
+
+**Subject:** Inquiry – non-slip kitchen shoes (initial order)
+
+Hello,
+
+This is Dana Moore from Harbor Kitchen Supply (fictional company). We are looking for slip-resistant shoes for our restaurant kitchen staff.
+
+We would like to start with about 200 pairs. Sizes are US men's 7 to 12 (we will send the size breakdown later). We prefer black, with a waterproof upper. The outsole must be slip-resistant, and a slip-resistance test certificate (ASTM F2913 if possible) would be helpful. Each pair should come in an individual box, 10 pairs per carton.
+
+Our target price is around USD 18 per pair, FOB Busan. We need the goods before December 20 for our winter hiring.
+
+Please send us a quotation and the lead time.
+
+Best regards,
+Dana Moore
+Purchasing Manager, Harbor Kitchen Supply
+
+---
+
+## INQ-002 (일본어 이메일, 2026-10-27 수신)
+
+件名：厨房用滑りにくいシューズのお見積りについて
+
+ゲトグリップ株式会社　ご担当者様
+
+大和フードサービス株式会社（架空）購買部の田中（仮名）と申します。
+
+当社の飲食店向けに、厨房用の滑りにくいシューズの導入を検討しております。まず試作として100足をお願いしたく存じます。サイズは23.0cmから28.0cm、カラーはホワイトを希望いたします。納期は来年1月末までにお願いできればと思います。
+
+ご検討のうえ、お見積りをいただけますでしょうか。
+どうぞよろしくお願いいたします。
+
+---
+
+## INQ-003 (국문 메신저 대화, 2026-10-28)
+
+**[한빛 파크골프협회(가상) 사무국]**
+
+> 안녕하세요, 파크골프화 단체 구매 문의드려요.
+> 스파이크리스 타입으로 150켤레 정도 생각하고 있어요. 사이즈는 230에서 280 사이고요.
+> 색은 네이비랑 그레이 섞어서 하고 싶고요, 왼쪽 옆에 협회 로고 자수 가능한가요?
+> 내년 3월 대회 전에는 받아야 해요. 단가 알려주세요~
+
+---
+
+### 실습 체크
+- 표의 값은 원문과 직접 대조하세요 (수량·사이즈·납기).
+- 원문에 없는 값을 AI가 채워 넣었는지 확인하세요 (정답은 강사 자료).
