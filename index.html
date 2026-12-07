@@ -655,12 +655,126 @@ const MC_TEST=`아래 바이어 문의로 마스터카드의 결과물을 처음
 
 [바이어 문의 INQ-001]
 `+INQ1;
+/* ── 마스터카드 입력 ── 기본값은 practice/마스터카드.md의 1·5·6·7번과 같아야 합니다. */
+const MC_COLS=[['code','코드'],['name','제품명'],['kind','분류'],['size','사이즈'],['upper','갑피'],['sole','아웃솔'],['thick','솔 두께'],['weight','중량'],['func','기능'],['pack','포장'],['moq','최소주문'],['maker','생산처'],['state','상태']];
+const MC_DEF={company:'㈜게토그립(가상)',
+ products:[
+  ['GJ-C100','게코 쿡 슈즈','조리화','240~290mm','방수 합성피혁','TPR 슬립방지 패턴','3mm','약 430g','미끄럼 방지·방수','개별 박스, 카톤당 10켤레','100','A공장(부산)','양산'],
+  ['GJ-C150','게코 쿡 슈즈 라이트','조리화','230~280mm','메쉬+방수 코팅','TPR 슬립방지 패턴','3mm','약 360g','미끄럼 방지·경량','개별 박스, 카톤당 10켤레','100','A공장(부산)','양산'],
+  ['GJ-P200','게코 파크 스파이크리스','파크골프화','230~290mm','합성피혁+메쉬','스파이크리스 러버','8mm','약 520g','그립·피로경감','개별 박스, 카톤당 8켤레','100','A공장(부산)','양산'],
+  ['GJ-S300','게코 그립 판창','아웃솔 부품','230~300mm(규격별)','해당 없음','고무 복합 판창','6mm','약 210g','미끄럼 방지 아웃솔','비닐 포장, 카톤당 40켤레분','500','B공장(대전)','양산'],
+  ['GJ-M400','게코 택티컬 샘플','군화(샘플)','250~290mm','합성피혁','고무 아웃솔','12mm','약 900g','미끄럼 방지·내구','개별 박스','30','A공장(부산)','샘플 단계']
+ ].map(r=>Object.fromEntries(MC_COLS.map((c,i)=>[c[0],r[i]]))),
+ target:'GJ-C100 조리화',upper:'6800',outsole:'3200',sub:'1100',labor:'5500',packing:'700',ship:'900',
+ q1:'100',m1:'1.10',q2:'200',m2:'1.00',q3:'500',m3:'0.92',margin:'30',fx:'1400',
+ terms:'FOB 부산',pay:'T/T 50% 선금, 50% 선적 전',
+ d1:'7',d2:'25',d3:'3',d4:'4',d5:'5'};
+const MC_GROUPS=[
+ ['가격 규칙 · 원가 (1켤레, 원)',[['target','원가표 대상 제품'],['upper','갑피 소재비'],['outsole','아웃솔'],['sub','부자재'],['labor','임가공비(기준)'],['packing','포장비'],['ship','운송·통관비']]],
+ ['가격 규칙 · 수량, 이익, 거래 조건',[['q1','수량 ①'],['m1','임가공비 배율 ①'],['q2','수량 ② (기준 수량)'],['m2','임가공비 배율 ②'],['q3','수량 ③'],['m3','임가공비 배율 ③'],['margin','마진율(%)'],['fx','환율(원/USD)'],['terms','거래 조건'],['pay','결제조건 제안']]],
+ ['일정 규칙 (일수)',[['d1','샘플 승인'],['d2','본생산'],['d3','입고검사'],['d4','출하 준비'],['d5','여유일']]]
+];
+const mcCopy=o=>JSON.parse(JSON.stringify(o));
+function mcVals(){const v=LS.get('mcv',null);return v?Object.assign(mcCopy(MC_DEF),v):mcCopy(MC_DEF)}
+const mcChanged=v=>JSON.stringify(v)!==JSON.stringify(MC_DEF);
+/* 입력값 → 마스터카드 글. 비었거나 숫자가 아니면 계산하지 않고 "확인 필요"로 둔다. */
+function mcBuild(v,changed){
+ const NA='확인 필요';
+ const cell=s=>String(s==null?'':s).replace(/\|/g,'/').replace(/\s*\n\s*/g,' ').trim();
+ const txt=k=>cell(v[k])||NA;
+ const num=k=>{const s=String(v[k]).replace(/,/g,'').trim();const n=Number(s);return s!==''&&isFinite(n)&&n>=0?n:null};
+ const won=n=>n===null?NA:Math.round(n).toLocaleString('en-US');
+ const mult=k=>num(k)===null?NA:num(k).toFixed(2);
+ const upper=num('upper'),outsole=num('outsole'),sub=num('sub'),labor=num('labor'),packing=num('packing'),ship=num('ship');
+ const all=a=>a.every(x=>x!==null);
+ const base=all([upper,outsole,sub,packing,ship])?upper+outsole+sub+packing+ship:null;
+ const qty=num('q2'),m2=num('m2'),margin=num('margin'),fx=num('fx');
+ const cost=all([base,labor,m2])?base+labor*m2:null;
+ const sale=all([cost,margin])?cost*(1+margin/100):null;
+ const usd=all([sale,fx])&&fx>0?Math.round(sale/fx*100)/100:null;
+ const factory=all([upper,outsole,sub,labor,m2])?upper+outsole+sub+labor*m2:null;
+ const money=n=>n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+ const q=txt('q2');
+
+ let head=MCARD.slice(0,MCARD.indexOf('## 5. '));
+ head=head.split(MC_DEF.company).join(txt('company'))
+  .replace('100·200·500켤레 비교표',[txt('q1'),q,txt('q3')].join('·')+'켤레 비교표');
+ if(changed)head=head.replace(/^> 이 카드의 회사 자료.*$/m,'> 이 카드의 값은 사용자가 입력한 것입니다. 바꾸지 않은 항목은 **교육용 가상값**이므로, 쓰기 전에 값이 맞는지 확인합니다.');
+
+ const products=v.products.filter(p=>MC_COLS.some(c=>cell(p[c[0]])));
+ let s5='## 5. 우리 제품'+(changed?'':' (가상)')+'\n\n';
+ s5+=products.length?'| '+MC_COLS.map(c=>c[1]).join(' | ')+' |\n|'+'---|'.repeat(MC_COLS.length)+'\n'
+   +products.map(p=>'| '+MC_COLS.map(c=>cell(p[c[0]])||NA).join(' | ')+' |').join('\n')+'\n'
+  :'등록된 제품이 없다. 제품 사양은 모두 "확인 필요"다.\n';
+ s5+='\n색상, 시험성적서, 인증 정보는 이 표에 없으므로 "확인 필요"다.\n\n';
+
+ const s6=['## 6. 가격 규칙'+(changed?'':' (가상 원가)'),'',
+  '**원가표는 '+txt('target')+' 1켤레에만 있다.** 다른 제품은 사용자가 확정 단가를 알려 주기 전까지 단가·합계를 "확인 필요"로 둔다.','',
+  '| 원가 항목 | 원/켤레 |','|---|---|',
+  '| 갑피 소재비 | '+won(upper)+' |','| 아웃솔 | '+won(outsole)+' |','| 부자재 | '+won(sub)+' |','| 임가공비(기준) | '+won(labor)+' |','| 포장비 | '+won(packing)+' |','| 운송·통관비 | '+won(ship)+' |','',
+  '- 임가공비 배율: '+txt('q1')+'켤레 '+mult('m1')+' / '+q+'켤레 '+mult('m2')+' / '+txt('q3')+'켤레 '+mult('m3')+'. 이 세 수량이 아니면 배율은 "확인 필요"이며, 임의로 정하지 않는다.',
+  '- 원가 = '+won(base)+' + '+won(labor)+' × 배율',
+  '- 판매가(원) = 원가 × '+(margin===null?NA:String(+(1+margin/100).toFixed(4)))+' (마진율 '+(margin===null?NA:margin+'%')+': 원가에 '+(margin===null?NA:margin+'%')+'를 더함)',
+  '- 단가(USD) = 판매가 ÷ '+won(fx)+' (환율 가정), 소수 둘째 자리 반올림',
+  '- 합계(USD) = 단가 × 수량',
+  usd===null||qty===null?'- 원가·마진율·환율 중 빈 값이 있으면 단가를 계산하지 않고, 사용자가 알려 준 확정 단가만 쓴다.'
+   :'- 확인용: '+q+'켤레 → 원가 '+won(cost)+'원, 판매가 '+won(sale)+'원, 단가 USD '+usd.toFixed(2)+', 합계 USD '+money(usd*qty),
+  '- 조건: '+txt('terms')+' / 결제조건 제안: '+txt('pay'),
+  '- 공장 발주 단가('+q+'켤레): 갑피 + 아웃솔 + 부자재 + 임가공비 = **'+(factory===null?NA:won(factory)+'원')+'** (바이어에게 파는 가격과 다름). 다른 수량의 발주 단가는 "확인 필요"',
+  '- 실제 업무에서는 실제 원가를 AI에 넣지 않는다. 엑셀에서 계산한 확정 단가만 알려 주면 그 값을 쓴다.','',''].join('\n');
+
+ const d=['d1','d2','d3','d4','d5'].map(num),names=['샘플 승인','본생산','입고검사','출하 준비','여유일'];
+ const okDays=all(d);
+ const left=i=>d.slice(i).reduce((a,b)=>a+b,0);          /* i번째 단계 시작 = 납기 - left(i)일 */
+ const at=n=>n===0?'납기':'납기-'+n+'일';
+ let s7='## 7. 일정 규칙\n바이어 납기에서 거꾸로 계산한다.\n\n| 순서 | 단계 | 일수 | 날짜 |\n|---|---|---|---|\n';
+ s7+=names.map((n,i)=>'| '+(i+1)+' | '+n+' | '+(d[i]===null?NA:d[i])+' | '+(okDays?at(left(i))+' ~ '+at(left(i+1)):NA)+' |').join('\n')+'\n\n';
+ s7+=okDays?'- 공장 납품기한 = 입고검사 시작일('+at(left(2))+')\n':'- 일수에 빈 값이 있으면 일정과 납품기한을 "확인 필요"로 둔다.\n';
+ s7+='- 샘플 승인 시작일이 기준일보다 과거면 "이미 늦은 일정"이라고 맨 위에 경고한다.\n- 기준일을 모르면 날짜는 계산하되 상태는 "확인 필요"\n- 납기가 날짜가 아니면(예: "1월 말", "3월 대회 전") 정확한 날짜를 확인하기 전까지 일정을 "확인 필요"로 둔다.\n';
+ if(okDays){const md=n=>{const t=new Date(Date.UTC(2026,11,20)-n*864e5);return String(t.getUTCMonth()+1).padStart(2,'0')+'/'+String(t.getUTCDate()).padStart(2,'0')};
+  s7+='- 확인용: 납기 2026-12-20 → 샘플 승인 '+md(left(0))+' 시작, 본생산 '+md(left(1))+'~'+md(left(2))+', 공장 납품기한 '+md(left(2))+'\n'}
+ return head+s5+s6+s7}
+/* 지금 저장·복사할 글: 직접 고친 글 > 입력값으로 만든 글 > 원본 */
+function mcAuto(){const v=mcVals();return mcChanged(v)?mcBuild(v,true):MCARD}
+function mcText(){const t=LS.get('mct',null);return t===null?mcAuto():t}
+function mcField(k,label,val,attr){return '<label>'+label+'<input type="text" '+attr+' value="'+esc(val)+'"></label>'}
+function mcFormHTML(){const v=mcVals();
+ const prod=v.products.map((p,i)=>'<details><summary>제품 '+(i+1)+' · <span data-pname="'+i+'">'+esc((p.code+' '+p.name).trim()||'새 제품')+'</span></summary><div class="in"><div class="calc">'
+  +MC_COLS.map(c=>mcField(c[0],c[1],p[c[0]]||'','data-mp="'+i+'" data-k="'+c[0]+'"')).join('')
+  +'</div><p><button type="button" class="pg-reset" data-pdel="'+i+'">이 제품 삭제</button></p></div></details>').join('');
+ return box('red','<b>실제 원가·공장 실명·연락처는 넣지 않습니다.</b> 이 카드는 AI에게 보내는 글이 됩니다. 입력한 값은 이 컴퓨터의 브라우저에만 저장됩니다.')
+ +'<div class="box form"><div class="calc">'+mcField('company','회사 이름',v.company,'data-mf="company"')+'</div></div>'
+ +'<h3>우리 제품 정보</h3>'+prod+'<p><button type="button" class="btn ghost" id="mcAdd">+ 제품 추가</button></p>'
+ +MC_GROUPS.map(g=>'<h3>'+g[0]+'</h3><div class="box form"><div class="calc">'+g[1].map(f=>mcField(f[0],f[1],v[f[0]],'data-mf="'+f[0]+'"')).join('')+'</div></div>').join('')
+ +'<p class="pg-hint">입력하는 즉시 아래 마스터카드에 반영됩니다. 빈 칸은 "확인 필요"가 됩니다. 실습 엑셀 파일의 숫자는 바뀌지 않습니다.</p>'
+ +'<p><button type="button" class="pg-reset" id="mcReset">↺ 입력값을 기본값으로</button></p>'}
+function mcEditorHTML(){return '<details id="mcView"><summary>마스터카드 내용 보기 · 직접 고치기</summary><div class="in"><p class="pg-meta" id="mcState"></p><textarea id="mcEdit" spellcheck="false" aria-label="마스터카드 내용 (고쳐 쓸 수 있음)" style="min-height:420px;font-size:.86rem;line-height:1.6">'+esc(mcText())+'</textarea><p><button type="button" class="pg-reset" id="mcUndo">직접 고친 내용 버리고 입력값으로 다시 만들기</button></p></div></details>'}
+/* 화면의 내용 칸과 안내 문구를 지금 상태에 맞춘다 (타이핑 중인 칸은 건드리지 않음) */
+function mcSync(){const a=document.getElementById('mcEdit');if(!a)return;const edited=LS.get('mct',null)!==null,t=mcText();
+ if(a.value!==t)a.value=t;
+ document.getElementById('mcState').innerHTML=edited?'<b>✎ 직접 고친 글입니다.</b> 저장·복사에는 이 글이 쓰입니다. 위 입력칸을 바꿔도 이 글에는 반영되지 않습니다.':'상자 안을 눌러 직접 고칠 수 있습니다. 고친 글은 이 브라우저에 저장되고, 저장·복사에 그대로 쓰입니다.';
+ document.getElementById('mcUndo').style.display=edited?'':'none'}
+function mcRedraw(open){const f=document.getElementById('mcForm');f.innerHTML=mcFormHTML();if(open!==undefined){const d=f.querySelectorAll('details')[open];if(d)d.open=true}mcSync()}
+function mcSet(v){if(mcChanged(v))LS.set('mcv',v);else try{localStorage.removeItem('ggo:mcv')}catch(e){}mcSync()}
+function mcDropEdit(){try{localStorage.removeItem('ggo:mct')}catch(e){}}
+function mcInput(i){
+ if(i.id==='mcEdit'){if(i.value===mcAuto())mcDropEdit();else LS.set('mct',i.value);mcSync();return}
+ if(i.dataset.mf){const v=mcVals();v[i.dataset.mf]=i.value;mcSet(v)}
+ if(i.dataset.mp!==undefined){const v=mcVals(),n=+i.dataset.mp;v.products[n][i.dataset.k]=i.value;
+  document.querySelector('[data-pname="'+n+'"]').textContent=(v.products[n].code+' '+v.products[n].name).trim()||'새 제품';mcSet(v)}}
+function mcClick(t){
+ if(t.id==='mcAdd'){const v=mcVals();v.products.push(Object.fromEntries(MC_COLS.map(c=>[c[0],''])));mcSet(v);mcRedraw(v.products.length-1)}
+ else if(t.dataset.pdel!==undefined){const v=mcVals(),p=v.products[+t.dataset.pdel];if(!confirm('"'+((p.code+' '+p.name).trim()||'새 제품')+'" 제품을 지울까요?'))return;v.products.splice(+t.dataset.pdel,1);mcSet(v);mcRedraw()}
+ else if(t.id==='mcReset'){if(confirm('입력한 값을 모두 지우고 기본값으로 되돌릴까요?')){try{localStorage.removeItem('ggo:mcv')}catch(e){}mcRedraw();toast('기본값으로 되돌렸어요')}}
+ else if(t.id==='mcUndo'){if(confirm('직접 고친 내용을 지우고 입력값으로 다시 만들까요?')){mcDropEdit();mcSync();toast('입력값으로 다시 만들었어요')}}}
+
 function viewMaster(){
  return '<div class="lh"><small>1~4교시를 한 장으로</small><h1>주문 업무 마스터카드</h1><p>바이어 문의를 넣으면 요구사항표부터 견적서, 발주서, 검증까지 이어서 만들도록 AI에게 알려 주는 설명서입니다.</p><p><b>파일 하나를 프로젝트에도, 스킬에도 씁니다.</b></p></div>'
  +'<h2>한 번에 나오는 것</h2><div class="tw">'+tbl(['교시','결과물'],[['1 요구사항','요구사항표(+엑셀용 글), 바이어 질문 메일'],['2 견적서','표준 사양서(+엑셀용 글), 견적서, 견적 메일'],['3 발주','납기 역산 일정, 샘플의뢰서, 발주서(+엑셀용 글), 공장 안내 메시지'],['4 검증','만든 문서의 자체 점검. 문서를 주면 9가지 규칙으로 교차검증']])+'</div>'
  +box('red','<b>한 번에 나와도 모두 초안입니다.</b> 수량·사이즈·납기는 원문과 맞춰 보고, 금액은 엑셀로 다시 계산하고, 승인은 사람이 합니다. 검사서는 실제 입고검사 결과라서 AI가 만들지 않습니다.')
+ +'<h2>우리 정보 입력</h2><p class="sub">처음에는 교육용 가상값이 채워져 있습니다. 필요한 곳만 바꾼 뒤 아래에서 저장합니다.</p><div id="mcForm">'+mcFormHTML()+'</div>'
  +'<h2>① 파일 받기</h2><div class="files"><button type="button" class="btn" data-mc="마스터카드.md">마스터카드.md 저장 (프로젝트용)</button><button type="button" class="btn" data-mc="SKILL.md">SKILL.md 저장 (스킬용)</button><button type="button" class="btn ghost" data-mc="copy">전체 복사</button></div><p class="sub">두 파일은 이름만 다르고 내용이 같습니다.</p>'
- +more('마스터카드 내용 보기','<pre style="white-space:pre-wrap;font:inherit;font-size:.86rem;max-height:420px;overflow:auto">'+esc(MCARD)+'</pre>')
+ +mcEditorHTML()
  +'<h2>② 프로젝트로 쓰기</h2><div class="box"><ol><li>ChatGPT에서 <b>새 프로젝트</b>를 만듭니다. 이름 예: 게토그립 주문</li><li>프로젝트의 <b>파일 추가</b>로 <b>마스터카드.md</b>를 올립니다.</li><li>프로젝트 <b>지침</b>에 아래 한 줄을 붙여 넣습니다.</li><li>프로젝트 안에서 새 채팅을 열고 바이어 문의를 보냅니다.</li></ol></div>'
  +promptHTML(['프로젝트 지침 한 줄','주문 업무를 부탁하면 올려 둔 마스터카드.md를 먼저 읽고, 그 안의 규칙과 결과물 순서를 그대로 따라 줘.'],'mc0','마스터카드')
  +'<h2>③ 스킬로 만들기</h2><div class="box"><ul><li><b>Gemini</b>: 맞춤설정 → 스킬 → 만들기. SKILL.md 올리기가 보이면 <b>SKILL.md</b>를 올립니다. 직접 만들기라면 맨 위 name, description을 각 칸에, 나머지를 지침 칸에 붙여 넣습니다.</li><li><b>ChatGPT</b>: 새 채팅에 <b>SKILL.md</b>를 첨부하고 아래 부탁을 보낸 뒤 안내대로 저장합니다.</li><li>새 채팅에서 <b>/</b> 또는 <b>@</b>를 눌러 <b>getogrip-order</b> 스킬이 보이는지 확인합니다.</li></ul></div>'
@@ -668,10 +782,10 @@ function viewMaster(){
  +box('','메뉴 이름과 쓸 수 있는 기능은 계정과 요금제에 따라 다를 수 있습니다. 프로젝트나 스킬 메뉴가 없으면 새 채팅에 <b>마스터카드.md</b>를 첨부하고 문의를 함께 보내면 됩니다.')
  +'<h2>④ 시험해 보기</h2><p class="sub">프로젝트나 스킬을 켠 새 채팅에 보냅니다. 답이 중간에 멈추면 "계속"이라고 보냅니다.</p>'
  +promptHTML(['처음부터 끝까지 한 번에',MC_TEST],'mc2','마스터카드')
- +'<div class="lab">답에서 확인할 값</div><div class="checks" data-checks="mc"><label><input type="checkbox">수량 200 · 블랙 · 카톤당 10켤레 · 납기 12/20</label><label><input type="checkbox">견적 단가 USD 16.90 · 총액 USD 3,380</label><label><input type="checkbox">발주 단가 16,600 · 합계 3,320,000 · 납품기한 12/8</label><label><input type="checkbox">사이즈(US 12)·시험성적서가 확인 필요로 남아 있다</label></div>'
+ +'<div class="lab">답에서 확인할 값 (입력값을 바꾸지 않았을 때)</div><div class="checks" data-checks="mc"><label><input type="checkbox">수량 200 · 블랙 · 카톤당 10켤레 · 납기 12/20</label><label><input type="checkbox">견적 단가 USD 16.90 · 총액 USD 3,380</label><label><input type="checkbox">발주 단가 16,600 · 합계 3,320,000 · 납품기한 12/8</label><label><input type="checkbox">사이즈(US 12)·시험성적서가 확인 필요로 남아 있다</label></div>'
  +box('gold','<b>실제 업무에 쓸 때</b> 카드의 제품·원가·환율은 가상값입니다. 우리 값으로 바꾸되, <b>실제 원가·공장 이름·연락처는 카드에 적지 않습니다.</b> 원가 계산은 엑셀에서 하고 확정 단가만 AI에게 알려 줍니다.')
  +'<div class="pn"><a class="prev" href="#l4">← 4교시 검증</a><a href="#help">도움말 →</a></div>'}
-function saveCard(name){const el=document.createElement('a');el.href=URL.createObjectURL(new Blob([MCARD],{type:'text/markdown;charset=utf-8'}));el.download=name;document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(el.href),1000);toast(name+' 파일을 저장했어요')}
+function saveCard(name){const el=document.createElement('a');el.href=URL.createObjectURL(new Blob([mcText()],{type:'text/markdown;charset=utf-8'}));el.download=name;document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(el.href),1000);toast(name+' 파일을 저장했어요')}
 
 function viewHelp(){return '<h2>막혔을 때</h2><div class="tw">'+tbl(['이런 일이 생기면','이렇게 해 보세요'],TROUBLE)+'</div><h2>쉬운 용어 풀이</h2><div class="tw">'+tbl(['말','뜻'],GLOSS.map(g=>['<b>'+g[0]+'</b>',g[1]]))+'</div><h2>처음부터 다시 하기</h2><p class="sub">이 브라우저에 저장된 체크와 기록을 지웁니다. 내려받은 파일은 지워지지 않습니다.</p><button type="button" class="btn ghost" id="reset">체크·기록 모두 지우기</button>'}
 
@@ -707,7 +821,7 @@ function score(){const e=document.getElementById('ansScore');if(!e)return;const 
 function route(){const h=location.hash.slice(1)||'home';const l=LESSONS.find(x=>x.id===h);const cur=navCur();PROMPTS=[];
  document.getElementById('hero').innerHTML=cur==='home'?'<div class="hero"><span class="tag">㈜게토그립 · AI 실습 교안 (4시간)</span><h1>바이어 문의 한 통에서<em>발주와 검증까지</em></h1><p>번호 순서대로 따라 하면 주문 업무 문서가 하나씩 완성됩니다.</p></div>':'';
  document.getElementById('main').innerHTML=l?viewLesson(l):(cur==='help'?viewHelp():cur==='master'?viewMaster():viewHome());
- nav(cur);progress();restore();calc();document.querySelectorAll('[data-pe]').forEach(fitTA);
+ nav(cur);progress();restore();calc();mcSync();document.querySelectorAll('[data-pe]').forEach(fitTA);
  if(h==='status'){const g=document.getElementById('pg');g.scrollIntoView();}else window.scrollTo(0,0)}
 function fitTA(a){a.style.height='auto';a.style.height=Math.min(a.scrollHeight+4,340)+'px'}
 function markEdit(i){const P=PROMPTS[i],box=document.querySelector('[data-p="'+i+'"]');if(!box)return;const a=box.querySelector('textarea'),on=a.value!==P.orig;
@@ -730,7 +844,8 @@ function download(){const n=LS.get('notes',{}),st=done();
 document.addEventListener('click',e=>{const x=e.target.closest('.xlc');if(x){copyText(x.dataset.xl,()=>{x.textContent='복사됨 ✓';x.classList.add('ok');toast('계산식을 복사했어요. 엑셀 칸을 클릭하고 Ctrl + V');setTimeout(()=>{x.textContent='복사';x.classList.remove('ok')},1800)});return}
  const a=e.target.closest('#pct');if(a&&location.hash==='#status'){e.preventDefault();document.getElementById('pg').scrollIntoView({behavior:'smooth'});return}
  const t=e.target.closest('button');if(!t)return;
- if(t.dataset.mc){if(t.dataset.mc==='copy')copyText(MCARD,()=>toast('마스터카드를 복사했어요'));else saveCard(t.dataset.mc)}
+ mcClick(t);
+ if(t.dataset.mc){if(t.dataset.mc==='copy')copyText(mcText(),()=>toast('마스터카드를 복사했어요'));else saveCard(t.dataset.mc)}
  else if(t.dataset.copy!==undefined){copyText(document.querySelector('[data-pe="'+t.dataset.copy+'"]').value,()=>{toast('복사됐어요. AI 입력창에서 Ctrl + V');t.textContent='복사됨 ✓';t.classList.add('ok');setTimeout(()=>{t.textContent='복사';t.classList.remove('ok')},2000)})}
  else if(t.dataset.md!==undefined)saveMD(+t.dataset.md);
  else if(t.dataset.undo!==undefined){const i=+t.dataset.undo,P=PROMPTS[i],a=document.querySelector('[data-pe="'+i+'"]');
@@ -748,6 +863,7 @@ document.addEventListener('change',e=>{const i=e.target;
   syncSteps()}
  const g=i.closest('[data-checks]');if(g){const ck=LS.get('checks',{});g.querySelectorAll('input').forEach((x,n)=>ck[g.dataset.checks+n]=x.checked);LS.set('checks',ck);score()}});
 document.addEventListener('input',e=>{const i=e.target;
+ mcInput(i);
  if(i.dataset.pe!==undefined){const P=PROMPTS[+i.dataset.pe],ed=LS.get('edits',{});if(i.value===P.orig)delete ed[P.key];else ed[P.key]=i.value;LS.set('edits',ed);fitTA(i);markEdit(+i.dataset.pe)}if(i.dataset.note){const n=LS.get('notes',{});n[i.dataset.note]=i.value;LS.set('notes',n)}if(i.dataset.c)calc()});
 window.addEventListener('hashchange',route);
 route();
