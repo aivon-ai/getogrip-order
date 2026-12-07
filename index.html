@@ -112,7 +112,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--greenT);flex:none
 .score{font-size:1.25rem;font-weight:800;color:var(--navy);margin:10px 0}
 .calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .calc label,.form label{font-weight:700;font-size:.85rem;display:block}
-input[type=number],input[type=text],textarea{width:100%;font:inherit;padding:8px 10px;border:1px solid #c9d1e0;border-radius:8px;margin-top:3px}
+input[type=number],input[type=text],input[type=date],textarea{width:100%;font:inherit;padding:8px 10px;border:1px solid #c9d1e0;border-radius:8px;margin-top:3px}
 textarea{min-height:80px}
 .pn{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:30px}
 .pn a,.btn{display:inline-block;border:0;border-radius:10px;padding:12px 22px;font-weight:800;text-decoration:none;background:var(--navy);color:#fff}
@@ -701,11 +701,13 @@ function mcBuild(v,changed){
   .replace('100·200·500켤레 비교표',[txt('q1'),q,txt('q3')].join('·')+'켤레 비교표');
  if(changed)head=head.replace(/^> 이 카드의 회사 자료.*$/m,'> 이 카드의 값은 사용자가 입력한 것입니다. 바꾸지 않은 항목은 **교육용 가상값**이므로, 쓰기 전에 값이 맞는지 확인합니다.');
 
- const products=v.products.filter(p=>MC_COLS.some(c=>cell(p[c[0]])));
+ const one=v.products[v.only];
+ const products=(one?[one]:v.products).filter(p=>MC_COLS.some(c=>cell(p[c[0]])));
  let s5='## 5. 우리 제품'+(changed?'':' (가상)')+'\n\n';
  s5+=products.length?'| '+MC_COLS.map(c=>c[1]).join(' | ')+' |\n|'+'---|'.repeat(MC_COLS.length)+'\n'
    +products.map(p=>'| '+MC_COLS.map(c=>cell(p[c[0]])||NA).join(' | ')+' |').join('\n')+'\n'
   :'등록된 제품이 없다. 제품 사양은 모두 "확인 필요"다.\n';
+ if(one)s5+='\n이 카드에는 위 제품만 넣었다. 다른 제품 문의는 사양과 단가를 "확인 필요"로 둔다.\n';
  s5+='\n색상, 시험성적서, 인증 정보는 이 표에 없으므로 "확인 필요"다.\n\n';
 
  const s6=['## 6. 가격 규칙'+(changed?'':' (가상 원가)'),'',
@@ -735,22 +737,42 @@ function mcBuild(v,changed){
   s7+='- 확인용: 납기 2026-12-20 → 샘플 승인 '+md(left(0))+' 시작, 본생산 '+md(left(1))+'~'+md(left(2))+', 공장 납품기한 '+md(left(2))+'\n'}
  return head+s5+s6+s7}
 /* 지금 저장·복사할 글: 직접 고친 글 > 입력값으로 만든 글 > 원본 */
-function mcAuto(){const v=mcVals();return mcChanged(v)?mcBuild(v,true):MCARD}
+function mcAuto(){const v=mcVals();if(!mcChanged(v))return MCARD;const w=mcCopy(v);delete w.only;return mcBuild(v,mcChanged(w))}
+const mcName=p=>(p.code+' '+p.name).trim()||'새 제품';
+function mcPickHTML(){const v=mcVals(),one=v.products[v.only];
+ const btn=(i,label,on)=>'<button type="button" class="btn'+(on?'':' ghost')+'" data-ponly="'+i+'" aria-pressed="'+on+'">'+(on?'✓ ':'')+esc(label)+'</button>';
+ let note=one?'<b>'+esc(mcName(one))+'</b> 하나만 마스터카드에 들어갑니다. 다른 제품의 입력 내용은 지워지지 않습니다.':'제품 '+v.products.length+'개가 모두 마스터카드에 들어갑니다.';
+ if(one&&!(String(one.code).trim()&&String(v.target).includes(String(one.code).trim())))note+=' <b>원가표 대상 제품이 아니어서 단가는 "확인 필요"가 됩니다.</b>';
+ return '<div class="files">'+btn(-1,'전체 넣기',!one)+v.products.map((p,i)=>btn(i,mcName(p),one===p)).join('')+'</div><p class="pg-meta">'+note+'</p>'}
 function mcText(){const t=LS.get('mct',null);return t===null?mcAuto():t}
 function mcField(k,label,val,attr){return '<label>'+label+'<input type="text" '+attr+' value="'+esc(val)+'"></label>'}
+/* 일정 미리 보기: 납기에서 일수만큼 거꾸로 계산 (달력 날짜, 주말 포함). 카드에는 넣지 않는다. */
+let mcDue='';
+function mcPlanHTML(){
+ const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(mcDue);
+ if(!m)return '<p class="pg-meta">날짜를 고르면 단계별 일정이 나옵니다.</p>';
+ const v=mcVals(),d=['d1','d2','d3','d4','d5'].map(k=>{const s=String(v[k]).trim(),n=Number(s);return s!==''&&Number.isInteger(n)&&n>=0?n:null});
+ if(d.includes(null))return '<p class="pg-meta"><b>확인 필요</b> 일수 5개를 모두 숫자로 입력해 주세요.</p>';
+ const due=Date.UTC(+m[1],m[2]-1,+m[3]),left=i=>d.slice(i).reduce((a,b)=>a+b,0);
+ const day=t=>{const x=new Date(t);return String(x.getUTCMonth()+1).padStart(2,'0')+'/'+String(x.getUTCDate()).padStart(2,'0')+' ('+'일월화수목금토'[x.getUTCDay()]+')'};
+ const at=i=>day(due-left(i)*864e5),now=new Date(),today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
+ return (due-left(0)*864e5<today?box('red','<b>이미 늦은 일정입니다.</b> 샘플 승인을 '+at(0)+'에 시작해야 하는데 오늘('+day(today)+')보다 앞 날짜입니다.'):'')
+  +'<div class="tw">'+tbl(['단계','일수','시작','끝'],['샘플 승인','본생산','입고검사','출하 준비','여유일'].map((n,i)=>[n,d[i],at(i),at(i+1)]))+'</div>'
+  +'<p><b>공장 납품기한: '+at(2)+'</b> · 납기: '+day(due)+'</p>'}
 function mcFormHTML(){const v=mcVals();
  const prod=v.products.map((p,i)=>'<details><summary>제품 '+(i+1)+' · <span data-pname="'+i+'">'+esc((p.code+' '+p.name).trim()||'새 제품')+'</span></summary><div class="in"><div class="calc">'
   +MC_COLS.map(c=>mcField(c[0],c[1],p[c[0]]||'','data-mp="'+i+'" data-k="'+c[0]+'"')).join('')
   +'</div><p><button type="button" class="pg-reset" data-pdel="'+i+'">이 제품 삭제</button></p></div></details>').join('');
  return box('red','<b>실제 원가·공장 실명·연락처는 넣지 않습니다.</b> 이 카드는 AI에게 보내는 글이 됩니다. 입력한 값은 이 컴퓨터의 브라우저에만 저장됩니다.')
  +'<div class="box form"><div class="calc">'+mcField('company','회사 이름',v.company,'data-mf="company"')+'</div></div>'
- +'<h3>우리 제품 정보</h3>'+prod+'<p><button type="button" class="btn ghost" id="mcAdd">+ 제품 추가</button></p>'
+ +'<h3>우리 제품 정보</h3><div class="box"><b>마스터카드에 넣을 제품</b> · 하나만 넣으려면 그 제품 버튼을 누릅니다.<div id="mcPick">'+mcPickHTML()+'</div></div>'+prod+'<p><button type="button" class="btn ghost" id="mcAdd">+ 제품 추가</button></p>'
  +MC_GROUPS.map(g=>'<h3>'+g[0]+'</h3><div class="box form"><div class="calc">'+g[1].map(f=>mcField(f[0],f[1],v[f[0]],'data-mf="'+f[0]+'"')).join('')+'</div></div>').join('')
+ +'<div class="box form"><div class="calc"><label>납기 날짜로 일정 미리 보기<input type="date" id="mcDue" value="'+esc(mcDue)+'"></label></div><p class="pg-meta">위 일수가 맞는지 보는 칸입니다. 납기 날짜는 마스터카드에 저장되지 않습니다.</p><div id="mcPlan" aria-live="polite">'+mcPlanHTML()+'</div></div>'
  +'<p class="pg-hint">입력하는 즉시 아래 마스터카드에 반영됩니다. 빈 칸은 "확인 필요"가 됩니다. 실습 엑셀 파일의 숫자는 바뀌지 않습니다.</p>'
  +'<p><button type="button" class="pg-reset" id="mcReset">↺ 입력값을 기본값으로</button></p>'}
 function mcEditorHTML(){return '<details id="mcView"><summary>마스터카드 내용 보기 · 직접 고치기</summary><div class="in"><p class="pg-meta" id="mcState"></p><textarea id="mcEdit" spellcheck="false" aria-label="마스터카드 내용 (고쳐 쓸 수 있음)" style="min-height:420px;font-size:.86rem;line-height:1.6">'+esc(mcText())+'</textarea><p><button type="button" class="pg-reset" id="mcUndo">직접 고친 내용 버리고 입력값으로 다시 만들기</button></p></div></details>'}
 /* 화면의 내용 칸과 안내 문구를 지금 상태에 맞춘다 (타이핑 중인 칸은 건드리지 않음) */
-function mcSync(){const a=document.getElementById('mcEdit');if(!a)return;const edited=LS.get('mct',null)!==null,t=mcText();
+function mcSync(){const a=document.getElementById('mcEdit');if(!a)return;document.getElementById('mcPlan').innerHTML=mcPlanHTML();document.getElementById('mcPick').innerHTML=mcPickHTML();const edited=LS.get('mct',null)!==null,t=mcText();
  if(a.value!==t)a.value=t;
  document.getElementById('mcState').innerHTML=edited?'<b>✎ 직접 고친 글입니다.</b> 저장·복사에는 이 글이 쓰입니다. 위 입력칸을 바꿔도 이 글에는 반영되지 않습니다.':'상자 안을 눌러 직접 고칠 수 있습니다. 고친 글은 이 브라우저에 저장되고, 저장·복사에 그대로 쓰입니다.';
  document.getElementById('mcUndo').style.display=edited?'':'none'}
@@ -759,12 +781,16 @@ function mcSet(v){if(mcChanged(v))LS.set('mcv',v);else try{localStorage.removeIt
 function mcDropEdit(){try{localStorage.removeItem('ggo:mct')}catch(e){}}
 function mcInput(i){
  if(i.id==='mcEdit'){if(i.value===mcAuto())mcDropEdit();else LS.set('mct',i.value);mcSync();return}
+ if(i.id==='mcDue'){mcDue=i.value;mcSync();return}
  if(i.dataset.mf){const v=mcVals();v[i.dataset.mf]=i.value;mcSet(v)}
  if(i.dataset.mp!==undefined){const v=mcVals(),n=+i.dataset.mp;v.products[n][i.dataset.k]=i.value;
   document.querySelector('[data-pname="'+n+'"]').textContent=(v.products[n].code+' '+v.products[n].name).trim()||'새 제품';mcSet(v)}}
 function mcClick(t){
+ const pick=t.closest('[data-ponly]');
+ if(pick){const v=mcVals(),n=+pick.dataset.ponly;if(n<0)delete v.only;else v.only=n;mcSet(v);
+  if(LS.get('mct',null)!==null)toast('직접 고친 글에는 반영되지 않아요');return}
  if(t.id==='mcAdd'){const v=mcVals();v.products.push(Object.fromEntries(MC_COLS.map(c=>[c[0],''])));mcSet(v);mcRedraw(v.products.length-1)}
- else if(t.dataset.pdel!==undefined){const v=mcVals(),p=v.products[+t.dataset.pdel];if(!confirm('"'+((p.code+' '+p.name).trim()||'새 제품')+'" 제품을 지울까요?'))return;v.products.splice(+t.dataset.pdel,1);mcSet(v);mcRedraw()}
+ else if(t.dataset.pdel!==undefined){const v=mcVals(),p=v.products[+t.dataset.pdel];if(!confirm('"'+((p.code+' '+p.name).trim()||'새 제품')+'" 제품을 지울까요?'))return;v.products.splice(+t.dataset.pdel,1);if(v.only===+t.dataset.pdel)delete v.only;else if(v.only>+t.dataset.pdel)v.only--;mcSet(v);mcRedraw()}
  else if(t.id==='mcReset'){if(confirm('입력한 값을 모두 지우고 기본값으로 되돌릴까요?')){try{localStorage.removeItem('ggo:mcv')}catch(e){}mcRedraw();toast('기본값으로 되돌렸어요')}}
  else if(t.id==='mcUndo'){if(confirm('직접 고친 내용을 지우고 입력값으로 다시 만들까요?')){mcDropEdit();mcSync();toast('입력값으로 다시 만들었어요')}}}
 
