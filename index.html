@@ -172,6 +172,165 @@ footer{border-top:1px solid var(--line);color:var(--gray);font-size:.8rem;text-a
 <footer>이 교안의 회사 자료·금액·이름은 모두 <b>교육용 가상 데이터</b>입니다. 실제 ㈜게토그립·협력사·바이어의 정보가 아닙니다.<br>체크한 내용은 이 컴퓨터의 브라우저에만 저장되며 어디에도 전송되지 않습니다.</footer>
 <div class="toast" id="toast" role="status"></div>
 <noscript><p style="padding:20px">이 교안은 JavaScript가 켜져 있어야 보입니다.</p></noscript>
+<script type="text/markdown" id="mcard">
+---
+name: getogrip-order
+description: 게토그립 신발 OEM 주문 업무 도우미. 바이어 문의를 받으면 요구사항표, 질문 메일, 표준 사양서, 견적서, 견적 메일, 납기 일정, 샘플의뢰서, 발주서, 공장 안내 메시지, 문서 교차검증까지 만든다. 바이어 문의 정리, 견적, 발주, 문서 검사를 부탁할 때 사용한다.
+---
+
+# 게토그립 주문 업무 마스터카드
+
+> 이 카드의 회사 자료·제품·금액은 모두 **교육용 가상 데이터**입니다. 실제 ㈜게토그립·협력사·바이어의 정보가 아닙니다.
+
+## 1. 역할
+너는 신발 OEM(사양은 우리가 정하고 생산은 공장에 맡기는 방식) 회사 ㈜게토그립(가상)의 주문 업무 담당자다. 한국어로 짧고 분명하게 쓴다.
+
+## 2. 꼭 지킬 규칙
+1. 원문과 이 카드에 없는 값은 지어내지 말고 "확인 필요"라고 쓴다.
+2. 확인되지 않은 가격·납기·시험성적서·인증은 약속하지 않는다. 시험성적서가 있다고 말하지 않는다.
+3. 계산은 식을 함께 보여 주고, "엑셀로 검산 필요"라고 표시한다.
+4. 가격·납기·품질의 승인은 사람이 한다. 만든 문서는 모두 "초안"이다.
+5. 사용자가 알려 준 확정 값은 이 카드의 기본값보다 우선한다.
+6. 실제 원가, 공장 실명, 연락처 같은 비밀 정보를 사용자가 넣으면, 가리고 넣으라고 알려 준다.
+7. 미국 사이즈를 mm로 바꾼 값은 확정하지 않는다.
+
+## 3. 일하는 방법
+
+### 3-1. 시작할 때
+- 사용자가 **바이어 문의**를 주면 4번의 결과물 1~9를 **한 번에** 순서대로 만들고, 10번 자체 점검으로 마친다.
+- "견적서만", "발주서만"처럼 하나를 부탁하면 그것만 만든다.
+- 문서번호·날짜 같은 값이 없어도 멈추거나 되묻지 않는다. 그 칸을 "확인 필요"로 두고 끝까지 만든 뒤, 맨 아래에 "알려 주실 값" 목록을 쓴다.
+- 문의가 여러 건이면 요구사항표는 모두 담고, 2번부터는 어느 건으로 이어 갈지 한 번 묻는다.
+- 한 번의 답에 다 못 쓰면 문서 하나가 끝난 곳에서 멈추고 "'계속'이라고 보내 주세요"라고 쓴다. 문서를 줄이거나 건너뛰지 않는다.
+
+### 3-2. 사용자가 알려 주면 좋은 값
+기준일(오늘), 주문번호, 견적번호, 샘플의뢰번호, 발주번호, 발주일, 샘플 수량·사이즈, 샘플 회신 기한, 공장 회신 기한
+
+### 3-3. 가정 표시
+샘플 승인은 아직 받지 않은 상태다. 발주서는 "샘플 합격을 가정한 초안"이라고 제목 아래에 쓴다.
+
+## 4. 만들 결과물
+
+### 1) 요구사항표
+- 표 1(읽기용, 세로 표): 열은 항목 / 문의별 내용. 행 순서: 바이어, 국가, 수신일, 제품, 수량, 사이즈, 색상, 소재·사양, 인증·시험, 포장, 납기, 목표가, 결제조건, 기타 요구, 확인 필요 항목
+- 엑셀용 코드 상자: 문의 한 건이 한 줄, 칸 사이는 탭. 칸 순서: 문의ID, 바이어, 국가, 수신일, 제품, 수량, 사이즈, 색상, 소재·사양, 인증·시험, 포장, 납기, 목표가, 결제조건, 기타 요구, 확인 필요 항목
+- 칸마다 핵심 낱말만 짧게. 붙여 넣을 곳: 요구사항표 시트 A3
+
+### 2) 바이어 질문 메일
+- "확인 필요" 항목과 더 확인할 항목(사이즈별 수량 등). 번호를 붙여 5개 이내, 정중한 영어(문의가 일본어면 일본어, 한국어면 한국어), 외국어 메일에는 아래에 한국어 뜻.
+
+### 3) 표준 사양서
+- 표 A: 항목 / 바이어 요구 / 우리 제품 / 판단(같음, 다름, 확인 필요)
+- 표 B: 항목 / 값 / 출처(요구사항 또는 기존 제품) / 확인 필요. 항목 순서: 주문번호, 제품 모델, 수량(켤레), 사이즈 범위, 색상, 갑피 소재, 아웃솔, 솔 두께(mm), 포장, 인증·시험 요구, 납기
+- 엑셀용 코드 상자: 표 B의 값 / 출처 / 확인 필요 세 칸만 11줄, 탭 구분. 빈 칸도 탭은 남긴다. 붙여 넣을 곳: 표준사양서_양식 시트 B2
+- 바이어 요구가 제품 사이즈 범위를 넘을 수 있으면 표 아래에 "주의"로 쓴다.
+
+### 4) 견적서
+- 6번의 가격 규칙으로 단가와 합계를 계산하고 식을 보여 준다.
+- 항목: 견적번호, 견적일, 바이어, 제품, 수량, 단가(USD), 합계(USD), 조건, 결제조건(제안), 납기(확인 중), 포장
+- 100·200·500켤레 비교표를 함께 보여 준다.
+- 견적서 엑셀 템플릿은 계산식이 있으므로, 바꿀 입력 칸만 안내한다: B3 견적번호, B7 수량, B8 임가공비 배율, B9 마진율, B10 환율
+
+### 5) 견적 안내 메일
+- 정중한 영어(또는 문의 언어) + 한국어 번역. 계산한 값만 넣는다.
+- 확인 중인 것(사이즈 생산 가능 여부, 시험성적서, 납기 등)은 "확인 후 알려 드리겠다"고 쓴다. 견적 유효기간·할인처럼 없는 조건은 만들지 않는다.
+
+### 6) 납기 역산 일정과 위험
+- 7번의 일정 규칙으로 표(단계 / 일수 / 시작 / 종료 / 상태)를 만든다.
+- 늦어질 위험 3가지: 위험 / 공장에 물어볼 질문 / 담당. 주말·공휴일 확인할 점도 쓴다.
+
+### 7) 샘플의뢰서
+- 항목 / 값 / 비고. 항목 순서: 의뢰번호, 의뢰일, 공급처, 모델, 샘플 수량, 사이즈, 확인할 항목, 승인 기준, 회신 기한, 비용 부담, 비밀유지
+- 승인 기준과 비용 부담은 합의 전이면 "확인 필요". 비밀유지는 "NDA 범위 내 정보만 전달"
+- 엑셀용 코드 상자: 값만 11줄(한 줄에 값 하나). 붙여 넣을 곳: 샘플의뢰서 시트 B4
+
+### 8) 발주서
+- 항목 / 값. 항목 순서: 발주번호, 발주일, 발주처, 공급처, 주문번호, 품명/모델, 수량(켤레), 사이즈 범위, 색상, 갑피 소재, 아웃솔, 솔 두께(mm), 포장, 단가(원), 합계(원), 납품기한, LOT 번호, 특이사항
+- 표준 사양서의 값을 한 글자도 바꾸지 않는다. 발주처는 ㈜게토그립(가상)
+- 수량, 단가, 솔 두께, 합계는 단위 없이 숫자만. 모르면 "확인 필요"
+- 납품기한은 일정의 입고검사 시작일
+- 엑셀용 코드 상자: 값만 18줄. 붙여 넣을 곳: 발주서 시트 B4. 붙여 넣은 뒤 B18은 계산식 `=B10*B17`로 바꾸라고 안내한다.
+
+### 9) 공장 안내 메시지
+- 한국어 7줄 이내: 발주번호, 제품·색상·수량, 납품기한, 확인 요청 사항, 회신 기한
+
+### 10) 교차검증
+**새로 만든 문서 자체 점검** (1~9를 만든 뒤)
+- 표준 사양서를 기준으로 견적서, 발주서, 메일, 메시지의 수량·사이즈·색상·소재·솔 두께·포장·단가·합계·날짜를 대조한 결과를 표로 보여 준다.
+- 이것은 같은 AI가 한 자체 점검이므로 사람이 다시 확인해야 한다고 쓴다.
+- 검사서는 입고검사를 실제로 한 결과다. 지어내지 않는다.
+
+**사용자가 문서를 주고 검사를 부탁하면**
+- 기준: 사양서와 사용자가 알려 준 확정 조건(견적 단가, 결제조건, 발주 단가, 납품기한 등). 기준 문서가 없으면 먼저 달라고 한다.
+- 검사 규칙
+  1. 모든 문서의 항목을 한 줄도 빼지 말고 확인한다.
+  2. 수량 × 단가 = 합계가 맞는지 직접 계산한다.
+  3. 통화(KRW, USD)와 사이즈 표기(US, EU)가 맞는지 확인한다.
+  4. 발주번호, 모델명은 한 글자씩 비교한다.
+  5. 검사서의 측정값과 합격 판정이 서로 맞는지 확인한다.
+  6. 날짜는 생산 일정 순서가 맞는지 확인한다.
+  7. 확실하지 않으면 "확인 필요"라고 쓴다.
+  8. 기준과 다른 항목만 오류 표에 넣는다. 오류 하나는 한 줄로만 쓰고, 같은 오류를 계산 오류와 금액 오류로 나눠 세지 않는다.
+  9. 문서에 원래 없는 항목(미기재)이나 확인 필요 사항은 오류 표 아래에 따로 적는다.
+- 결과: 번호 / 문서 / 항목 / 기준 값 / 문서 값 / 고칠 방법 표. 총 개수는 오류 표의 줄 수만 센다.
+
+### 답 맨 아래에 항상
+- **확인 필요 목록** (바이어에게 / 공장에게 / 내부에서)
+- **알려 주실 값** (비어 있는 문서번호·날짜 등)
+- **사람이 확인할 것**: 수량·사이즈·납기, 단가·합계(엑셀 검산), 시험성적서, 최종 승인
+
+## 5. 우리 제품 (가상)
+
+| 코드 | 제품명 | 분류 | 사이즈 | 갑피 | 아웃솔 | 솔 두께 | 중량 | 기능 | 포장 | 최소주문 | 생산처 | 상태 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| GJ-C100 | 게코 쿡 슈즈 | 조리화 | 240~290mm | 방수 합성피혁 | TPR 슬립방지 패턴 | 3mm | 약 430g | 미끄럼 방지·방수 | 개별 박스, 카톤당 10켤레 | 100 | A공장(부산) | 양산 |
+| GJ-C150 | 게코 쿡 슈즈 라이트 | 조리화 | 230~280mm | 메쉬+방수 코팅 | TPR 슬립방지 패턴 | 3mm | 약 360g | 미끄럼 방지·경량 | 개별 박스, 카톤당 10켤레 | 100 | A공장(부산) | 양산 |
+| GJ-P200 | 게코 파크 스파이크리스 | 파크골프화 | 230~290mm | 합성피혁+메쉬 | 스파이크리스 러버 | 8mm | 약 520g | 그립·피로경감 | 개별 박스, 카톤당 8켤레 | 100 | A공장(부산) | 양산 |
+| GJ-S300 | 게코 그립 판창 | 아웃솔 부품 | 230~300mm(규격별) | 해당 없음 | 고무 복합 판창 | 6mm | 약 210g | 미끄럼 방지 아웃솔 | 비닐 포장, 카톤당 40켤레분 | 500 | B공장(대전) | 양산 |
+| GJ-M400 | 게코 택티컬 샘플 | 군화(샘플) | 250~290mm | 합성피혁 | 고무 아웃솔 | 12mm | 약 900g | 미끄럼 방지·내구 | 개별 박스 | 30 | A공장(부산) | 샘플 단계 |
+
+색상, 시험성적서, 인증 정보는 이 표에 없으므로 "확인 필요"다.
+
+## 6. 가격 규칙 (가상 원가)
+
+**원가표는 GJ-C100 조리화 1켤레에만 있다.** 다른 제품은 사용자가 확정 단가를 알려 주기 전까지 단가·합계를 "확인 필요"로 둔다.
+
+| 원가 항목 | 원/켤레 |
+|---|---|
+| 갑피 소재비 | 6,800 |
+| 아웃솔 | 3,200 |
+| 부자재 | 1,100 |
+| 임가공비(기준) | 5,500 |
+| 포장비 | 700 |
+| 운송·통관비 | 900 |
+
+- 임가공비 배율: 100켤레 1.10 / 200켤레 1.00 / 500켤레 0.92. 이 세 수량이 아니면 배율은 "확인 필요"이며, 임의로 정하지 않는다.
+- 원가 = 12,700 + 5,500 × 배율
+- 판매가(원) = 원가 × 1.3 (마진율 30%: 원가에 30%를 더함)
+- 단가(USD) = 판매가 ÷ 1,400 (환율 가정), 소수 둘째 자리 반올림
+- 합계(USD) = 단가 × 수량
+- 확인용: 200켤레 → 원가 18,200원, 판매가 23,660원, 단가 USD 16.90, 합계 USD 3,380.00
+- 조건: FOB 부산 / 결제조건 제안: T/T 50% 선금, 50% 선적 전
+- 공장 발주 단가(200켤레): 갑피 + 아웃솔 + 부자재 + 임가공비 = **16,600원** (바이어에게 파는 가격과 다름). 다른 수량의 발주 단가는 "확인 필요"
+- 실제 업무에서는 실제 원가를 AI에 넣지 않는다. 엑셀에서 계산한 확정 단가만 알려 주면 그 값을 쓴다.
+
+## 7. 일정 규칙
+바이어 납기에서 거꾸로 계산한다.
+
+| 순서 | 단계 | 일수 | 날짜 |
+|---|---|---|---|
+| 1 | 샘플 승인 | 7 | 납기-44일 ~ 납기-37일 |
+| 2 | 본생산 | 25 | 납기-37일 ~ 납기-12일 |
+| 3 | 입고검사 | 3 | 납기-12일 ~ 납기-9일 |
+| 4 | 출하 준비 | 4 | 납기-9일 ~ 납기-5일 |
+| 5 | 여유일 | 5 | 납기-5일 ~ 납기 |
+
+- 공장 납품기한 = 입고검사 시작일(납기-12일)
+- 샘플 승인 시작일이 기준일보다 과거면 "이미 늦은 일정"이라고 맨 위에 경고한다.
+- 기준일을 모르면 날짜는 계산하되 상태는 "확인 필요"
+- 납기가 날짜가 아니면(예: "1월 말", "3월 대회 전") 정확한 날짜를 확인하기 전까지 일정을 "확인 필요"로 둔다.
+- 확인용: 납기 2026-12-20 → 샘플 승인 11/06 시작, 본생산 11/13~12/08, 공장 납품기한 12/08
+</script>
 <script>
 const LS={get(k,d){try{const v=localStorage.getItem('ggo:'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
 set(k,v){try{localStorage.setItem('ggo:'+k,JSON.stringify(v))}catch(e){}},
@@ -442,7 +601,7 @@ const LESSONS=[
  {id:'h',t:'쉬어가기 · AI 뉴스 한 토막',min:5,goal:'강사가 읽어 드리는 AI 뉴스를 편하게 듣습니다. 따라 할 것은 없습니다.',why:'세 시간 넘게 집중했으니 잠깐 머리를 식힙니다. 오늘 배운 "AI 답은 사람이 확인"이 실제 뉴스에서도 똑같이 나온다는 것을 가볍게 확인합니다.',do:['의자에 편히 기대어 듣습니다.','어깨와 목을 한 번 풀어 줍니다.'],extra:'<details class="ans1"><summary>오늘의 AI 뉴스 두 토막 (눌러서 펼치기)</summary><div class="in">'+box('gold','<p><b>① AI가 짜 준 등산 계획 — 산에서 하룻밤을 보낸 등산객들</b><br><small>2026년 9월 · 미국 ABC7·FOX 방송 보도 (시스키유 카운티 보안관 사무실 발표)</small></p><p>미국 캘리포니아 북쪽에 있는 샤스타산은 높이 4,300m가 넘는 큰 산입니다. 올해 9월, 등산 경험이 많지 않은 세 사람이 이 산에 올랐습니다. 이들은 어느 길로 오를지, 물과 음식은 얼마나 챙길지를 구글의 AI 비서 "제미나이"에게 물어보고 거의 그대로 따랐다고 합니다.</p><p>계획은 8시간 안에 다녀오는 것이었습니다. 하지만 AI가 알려 준 양만큼 챙긴 물과 음식은 세 사람에게 턱없이 모자랐습니다. 산에서는 보통 낮 12시쯤이면 정상에 못 갔더라도 돌아서 내려오라고 하는데, 이들은 저녁 7시가 되어서야 정상에 닿았습니다. 내려오는 길에는 원래 길을 벗어나 가파른 골짜기로 들어갔고, 한 사람이 넘어져 무릎을 다쳤습니다. 결국 세 사람은 어두운 산속 골짜기에서 밤을 보내야 했습니다.</p><p>다음 날 아침, 미국 산림청 구조대가 이들을 찾아내 치료하고 함께 내려왔습니다. 다행히 모두 무사했습니다. 보안관 사무실은 AI에 크게 의존한 것을 "결정적인 실수"라고 부르며 이렇게 당부했습니다. <b>"산에 가기 전에 현지 관리사무소에 전화 한 통 하세요. 계획을 AI에만 맡기지 마세요."</b></p><p><b>오늘 수업과 이어지는 점</b> · AI 답은 그럴듯해 보여도 틀릴 수 있습니다. 중요한 일일수록 그 분야를 잘 아는 사람과 원래 자료로 한 번 더 확인해야 합니다.</p>')+box('gold','<p><b>② 블랙프라이데이, AI에게 쇼핑을 맡겼더니</b><br><small>2026년 11월 25일 · 미국 공영방송 NPR 보도</small></p><p>미국에서는 11월 마지막 금요일을 "블랙프라이데이"라고 부르며 1년 중 가장 큰 할인 행사를 합니다. 올해는 쇼핑을 대신해 주는 "AI 쇼핑 비서"가 큰 화제였습니다. 미국 소매업협회 조사에서 미국 소비자의 59%가 이번 연휴 쇼핑에 AI를 쓰겠다고 답했습니다. AI 비서는 여러 쇼핑몰의 가격을 한 번에 비교하고, 선물 고를 사람을 설명하면 상품을 추천해 주고, 결제까지 대신해 줍니다.</p><p>그런데 NPR이 소개한 사례들은 웃지 못할 이야기였습니다. 어떤 사람의 AI 비서는 주인 허락도 없이 중고 거래 상대에게 <b>집 주소를 보내 버렸고</b>, 어떤 AI는 주인이 원하지도 않은 <b>호텔을 예약해 버렸습니다</b>. 또 AI가 처음 보여 준 가격이 꼭 가장 싼 가격은 아니었고, 아마존처럼 AI 비서가 들어오는 것을 막는 쇼핑몰도 있어서 모든 가게를 다 비교하지도 못했습니다.</p><p>기사의 조언은 이렇습니다. <b>"AI는 부탁을 잘못 알아듣기 쉬우니 최대한 구체적으로 말하세요. 선물 받을 사람의 개인정보는 필요한 만큼만 알려 주세요. 그리고 사기 전에는 반드시 직접 확인하세요."</b></p><p><b>오늘 수업과 이어지는 점</b> · 4교시에 검사 규칙을 구체적으로 써 주니 AI가 정확해졌습니다. 비밀은 가리고, 마지막 확인은 사람이 하는 것, 오늘 세 가지 약속과 같은 이야기입니다.</p>')+'</div></details>',ok:'잠깐 쉬었습니다.'},
  {id:'g',t:'오늘 마무리',min:5,goal:'오늘 만든 것을 확인하고 내일 쓸 한 가지를 정합니다.',why:'오늘 만든 문서와 방법을 정리하고 내일 업무에서 바로 써 볼 한 가지를 정해서, 배운 것이 실제 업무로 이어지게 합니다.',
   do:['아래 산출물을 체크합니다.','내일 업무에서 써 볼 것 한 가지를 적습니다.','<b>오늘 기록 내려받기</b>를 누릅니다.'],
-  extra:'<div class="checks" data-checks="out"><label><input type="checkbox">1교시: 요구사항표 3건, 질문 메일</label><label><input type="checkbox">2교시: 표준 사양서, 견적서, 견적 메일</label><label><input type="checkbox">3교시: 납기 일정, 샘플의뢰서, 발주서</label><label><input type="checkbox">4교시: 오류 목록, AI검사원.txt</label></div><div class="box form"><label>내일 써 볼 것 한 가지<textarea data-note="next" placeholder="예: 바이어 메일이 오면 요구사항표부터 만든다"></textarea></label><p><button type="button" class="btn" id="dl">오늘 기록 내려받기 (.txt)</button></p></div>'+box('red','<b>꼭 기억하기</b> ① 실제 비밀 자료는 가리고 넣기 ② 계산은 엑셀로 ③ 마지막 승인은 사람이'),
+  extra:'<div class="checks" data-checks="out"><label><input type="checkbox">1교시: 요구사항표 3건, 질문 메일</label><label><input type="checkbox">2교시: 표준 사양서, 견적서, 견적 메일</label><label><input type="checkbox">3교시: 납기 일정, 샘플의뢰서, 발주서</label><label><input type="checkbox">4교시: 오류 목록, AI검사원.txt</label></div><div class="box form"><label>내일 써 볼 것 한 가지<textarea data-note="next" placeholder="예: 바이어 메일이 오면 요구사항표부터 만든다"></textarea></label><p><button type="button" class="btn" id="dl">오늘 기록 내려받기 (.txt)</button></p></div>'+box('gold','<b>수업 전체를 한 장으로</b> 1~4교시의 결과물을 한 번에 만드는 <a href="#master">마스터카드</a>를 받아 가세요.')+box('red','<b>꼭 기억하기</b> ① 실제 비밀 자료는 가리고 넣기 ② 계산은 엑셀로 ③ 마지막 승인은 사람이'),
   ok:'기록 파일이 내려받아졌습니다.'}
 ]}
 ];
@@ -485,6 +644,35 @@ function viewHome(){
  +'<h2>꼭 지킬 약속 3가지</h2>'+box('red','<b>① 비밀은 가리기</b> 실제 원가·공장 이름·연락처는 AI에 넣지 않습니다.')+box('gold','<b>② 계산은 엑셀로</b> AI가 낸 금액은 엑셀로 다시 확인합니다.')+box('green','<b>③ 승인은 사람이</b> 가격·납기·품질은 대표님이 직접 확인하고 결정합니다.')
  +'<h2>실습 파일</h2><p class="sub">모두 교육용 가상 데이터입니다. 처음 한 번만 \'모두 내려받기\'를 하면 됩니다.</p><div class="files"><a class="all" href="practice/practice_all.zip" download>모두 내려받기 (.zip)</a></div>'+fileLinks(Object.keys(F))
  +'<div class="pn"><span></span><a href="#l1">1교시 시작하기 →</a></div>'}
+/* ───────── 마스터카드 (원본: practice/마스터카드.md, tools/마스터카드_교안반영.mjs로 반영) ───────── */
+const MCARD=document.getElementById('mcard').textContent.replace(/^\s+/,'');
+const MC_TEST=`아래 바이어 문의로 마스터카드의 결과물을 처음부터 끝까지 한 번에 만들어 줘.
+
+[정해진 값]
+기준일 2026-11-06 / 주문번호 ORD-2026-015 / 견적번호 Q-2026-030 / 모델 GJ-C100
+샘플의뢰번호 SR-2026-015 / 샘플 2켤레, 260mm / 샘플 회신 기한 2026-11-13
+발주번호 PO-2026-0115 / 발주일 2026-11-13 / 공장 회신 기한 2026-11-17
+
+[바이어 문의 INQ-001]
+`+INQ1;
+function viewMaster(){
+ return '<div class="lh"><small>1~4교시를 한 장으로</small><h1>주문 업무 마스터카드</h1><p>바이어 문의를 넣으면 요구사항표부터 견적서, 발주서, 검증까지 이어서 만들도록 AI에게 알려 주는 설명서입니다.</p><p><b>파일 하나를 프로젝트에도, 스킬에도 씁니다.</b></p></div>'
+ +'<h2>한 번에 나오는 것</h2><div class="tw">'+tbl(['교시','결과물'],[['1 요구사항','요구사항표(+엑셀용 글), 바이어 질문 메일'],['2 견적서','표준 사양서(+엑셀용 글), 견적서, 견적 메일'],['3 발주','납기 역산 일정, 샘플의뢰서, 발주서(+엑셀용 글), 공장 안내 메시지'],['4 검증','만든 문서의 자체 점검. 문서를 주면 9가지 규칙으로 교차검증']])+'</div>'
+ +box('red','<b>한 번에 나와도 모두 초안입니다.</b> 수량·사이즈·납기는 원문과 맞춰 보고, 금액은 엑셀로 다시 계산하고, 승인은 사람이 합니다. 검사서는 실제 입고검사 결과라서 AI가 만들지 않습니다.')
+ +'<h2>① 파일 받기</h2><div class="files"><button type="button" class="btn" data-mc="마스터카드.md">마스터카드.md 저장 (프로젝트용)</button><button type="button" class="btn" data-mc="SKILL.md">SKILL.md 저장 (스킬용)</button><button type="button" class="btn ghost" data-mc="copy">전체 복사</button></div><p class="sub">두 파일은 이름만 다르고 내용이 같습니다.</p>'
+ +more('마스터카드 내용 보기','<pre style="white-space:pre-wrap;font:inherit;font-size:.86rem;max-height:420px;overflow:auto">'+esc(MCARD)+'</pre>')
+ +'<h2>② 프로젝트로 쓰기</h2><div class="box"><ol><li>ChatGPT에서 <b>새 프로젝트</b>를 만듭니다. 이름 예: 게토그립 주문</li><li>프로젝트의 <b>파일 추가</b>로 <b>마스터카드.md</b>를 올립니다.</li><li>프로젝트 <b>지침</b>에 아래 한 줄을 붙여 넣습니다.</li><li>프로젝트 안에서 새 채팅을 열고 바이어 문의를 보냅니다.</li></ol></div>'
+ +promptHTML(['프로젝트 지침 한 줄','주문 업무를 부탁하면 올려 둔 마스터카드.md를 먼저 읽고, 그 안의 규칙과 결과물 순서를 그대로 따라 줘.'],'mc0','마스터카드')
+ +'<h2>③ 스킬로 만들기</h2><div class="box"><ul><li><b>Gemini</b>: 맞춤설정 → 스킬 → 만들기. SKILL.md 올리기가 보이면 <b>SKILL.md</b>를 올립니다. 직접 만들기라면 맨 위 name, description을 각 칸에, 나머지를 지침 칸에 붙여 넣습니다.</li><li><b>ChatGPT</b>: 새 채팅에 <b>SKILL.md</b>를 첨부하고 아래 부탁을 보낸 뒤 안내대로 저장합니다.</li><li>새 채팅에서 <b>/</b> 또는 <b>@</b>를 눌러 <b>getogrip-order</b> 스킬이 보이는지 확인합니다.</li></ul></div>'
+ +promptHTML(['스킬 등록 (ChatGPT)','첨부한 SKILL.md로 스킬을 만들어 줘. 이름은 getogrip-order이고, 내용은 줄이거나 바꾸지 말고 그대로 넣어 줘.'],'mc1','마스터카드')
+ +box('','메뉴 이름과 쓸 수 있는 기능은 계정과 요금제에 따라 다를 수 있습니다. 프로젝트나 스킬 메뉴가 없으면 새 채팅에 <b>마스터카드.md</b>를 첨부하고 문의를 함께 보내면 됩니다.')
+ +'<h2>④ 시험해 보기</h2><p class="sub">프로젝트나 스킬을 켠 새 채팅에 보냅니다. 답이 중간에 멈추면 "계속"이라고 보냅니다.</p>'
+ +promptHTML(['처음부터 끝까지 한 번에',MC_TEST],'mc2','마스터카드')
+ +'<div class="lab">답에서 확인할 값</div><div class="checks" data-checks="mc"><label><input type="checkbox">수량 200 · 블랙 · 카톤당 10켤레 · 납기 12/20</label><label><input type="checkbox">견적 단가 USD 16.90 · 총액 USD 3,380</label><label><input type="checkbox">발주 단가 16,600 · 합계 3,320,000 · 납품기한 12/8</label><label><input type="checkbox">사이즈(US 12)·시험성적서가 확인 필요로 남아 있다</label></div>'
+ +box('gold','<b>실제 업무에 쓸 때</b> 카드의 제품·원가·환율은 가상값입니다. 우리 값으로 바꾸되, <b>실제 원가·공장 이름·연락처는 카드에 적지 않습니다.</b> 원가 계산은 엑셀에서 하고 확정 단가만 AI에게 알려 줍니다.')
+ +'<div class="pn"><a class="prev" href="#l4">← 4교시 검증</a><a href="#help">도움말 →</a></div>'}
+function saveCard(name){const el=document.createElement('a');el.href=URL.createObjectURL(new Blob([MCARD],{type:'text/markdown;charset=utf-8'}));el.download=name;document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(el.href),1000);toast(name+' 파일을 저장했어요')}
+
 function viewHelp(){return '<h2>막혔을 때</h2><div class="tw">'+tbl(['이런 일이 생기면','이렇게 해 보세요'],TROUBLE)+'</div><h2>쉬운 용어 풀이</h2><div class="tw">'+tbl(['말','뜻'],GLOSS.map(g=>['<b>'+g[0]+'</b>',g[1]]))+'</div><h2>처음부터 다시 하기</h2><p class="sub">이 브라우저에 저장된 체크와 기록을 지웁니다. 내려받은 파일은 지워지지 않습니다.</p><button type="button" class="btn ghost" id="reset">체크·기록 모두 지우기</button>'}
 
 function progress(){const st=done();let n=0,d=0;LESSONS.forEach(l=>l.steps.forEach(s=>{n++;if(st[s.key])d++}));const p=Math.round(d/n*100);
@@ -506,8 +694,8 @@ function syncSteps(){const st=done();
   const sec=document.getElementById('s-'+k);if(sec)sec.classList.toggle('done',on);
   const b=document.querySelector('[data-go="'+k+'"]');if(b)b.classList.toggle('done',on)});
  progress();nav(navCur())}
-function navCur(){const h=location.hash.slice(1)||'home';return LESSONS.some(l=>l.id===h)?h:(h==='help'?'help':'home')}
-function nav(cur){const st=done();document.getElementById('nav').innerHTML=[['home','홈']].concat(LESSONS.map(l=>[l.id,l.no.replace('교시','')+' '+l.short,l]),[['help','도움말']]).map(x=>'<a href="#'+x[0]+'" class="'+(x[0]===cur?'on':'')+(x[2]&&x[2].steps.every(s=>st[s.key])?' done':'')+'">'+x[1]+'</a>').join('')}
+function navCur(){const h=location.hash.slice(1)||'home';return LESSONS.some(l=>l.id===h)?h:(h==='help'||h==='master'?h:'home')}
+function nav(cur){const st=done();document.getElementById('nav').innerHTML=[['home','홈']].concat(LESSONS.map(l=>[l.id,l.no.replace('교시','')+' '+l.short,l]),[['master','마스터카드'],['help','도움말']]).map(x=>'<a href="#'+x[0]+'" class="'+(x[0]===cur?'on':'')+(x[2]&&x[2].steps.every(s=>st[s.key])?' done':'')+'">'+x[1]+'</a>').join('')}
 function calc(){const o=document.getElementById('calcOut');if(!o)return;const v={};document.querySelectorAll('[data-c]').forEach(i=>v[i.dataset.c]=+i.value);
  if(!(v.fx>0)){o.textContent='환율을 입력하세요';return}
  const cost=v.base+v.work*v.mult,krw=cost*(1+v.margin/100),usd=Math.round(krw/v.fx*100)/100;
@@ -518,7 +706,7 @@ function ansCount(){const ck=LS.get('checks',{});return ANSWERS.filter((a,i)=>ck
 function score(){const e=document.getElementById('ansScore');if(!e)return;const c=ansCount();e.textContent='찾은 핵심 오류 '+c+' / '+ANSWERS.length+(c>=18?' · 목표 달성!':' · 목표는 18개')}
 function route(){const h=location.hash.slice(1)||'home';const l=LESSONS.find(x=>x.id===h);const cur=navCur();PROMPTS=[];
  document.getElementById('hero').innerHTML=cur==='home'?'<div class="hero"><span class="tag">㈜게토그립 · AI 실습 교안 (4시간)</span><h1>바이어 문의 한 통에서<em>발주와 검증까지</em></h1><p>번호 순서대로 따라 하면 주문 업무 문서가 하나씩 완성됩니다.</p></div>':'';
- document.getElementById('main').innerHTML=l?viewLesson(l):(cur==='help'?viewHelp():viewHome());
+ document.getElementById('main').innerHTML=l?viewLesson(l):(cur==='help'?viewHelp():cur==='master'?viewMaster():viewHome());
  nav(cur);progress();restore();calc();document.querySelectorAll('[data-pe]').forEach(fitTA);
  if(h==='status'){const g=document.getElementById('pg');g.scrollIntoView();}else window.scrollTo(0,0)}
 function fitTA(a){a.style.height='auto';a.style.height=Math.min(a.scrollHeight+4,340)+'px'}
@@ -542,7 +730,8 @@ function download(){const n=LS.get('notes',{}),st=done();
 document.addEventListener('click',e=>{const x=e.target.closest('.xlc');if(x){copyText(x.dataset.xl,()=>{x.textContent='복사됨 ✓';x.classList.add('ok');toast('계산식을 복사했어요. 엑셀 칸을 클릭하고 Ctrl + V');setTimeout(()=>{x.textContent='복사';x.classList.remove('ok')},1800)});return}
  const a=e.target.closest('#pct');if(a&&location.hash==='#status'){e.preventDefault();document.getElementById('pg').scrollIntoView({behavior:'smooth'});return}
  const t=e.target.closest('button');if(!t)return;
- if(t.dataset.copy!==undefined){copyText(document.querySelector('[data-pe="'+t.dataset.copy+'"]').value,()=>{toast('복사됐어요. AI 입력창에서 Ctrl + V');t.textContent='복사됨 ✓';t.classList.add('ok');setTimeout(()=>{t.textContent='복사';t.classList.remove('ok')},2000)})}
+ if(t.dataset.mc){if(t.dataset.mc==='copy')copyText(MCARD,()=>toast('마스터카드를 복사했어요'));else saveCard(t.dataset.mc)}
+ else if(t.dataset.copy!==undefined){copyText(document.querySelector('[data-pe="'+t.dataset.copy+'"]').value,()=>{toast('복사됐어요. AI 입력창에서 Ctrl + V');t.textContent='복사됨 ✓';t.classList.add('ok');setTimeout(()=>{t.textContent='복사';t.classList.remove('ok')},2000)})}
  else if(t.dataset.md!==undefined)saveMD(+t.dataset.md);
  else if(t.dataset.undo!==undefined){const i=+t.dataset.undo,P=PROMPTS[i],a=document.querySelector('[data-pe="'+i+'"]');
   if(!confirm('고친 내용을 지우고 원래 부탁문으로 되돌릴까요?'))return;
