@@ -668,7 +668,12 @@ const MC_DEF={company:'㈜게토그립(가상)',
  target:'GJ-C100 조리화',upper:'6800',outsole:'3200',sub:'1100',labor:'5500',packing:'700',ship:'900',
  q1:'100',m1:'1.10',q2:'200',m2:'1.00',q3:'500',m3:'0.92',margin:'30',fx:'1400',
  terms:'FOB 부산',pay:'T/T 50% 선금, 50% 선적 전',
- d1:'7',d2:'25',d3:'3',d4:'4',d5:'5'};
+ d1:'7',d2:'25',d3:'3',d4:'4',d5:'5',fd:'',fdate:''};
+/* 공장 납품기한: 날짜 직접 지정(fdate) > 납기 며칠 전(fd) > 자동(입고검사 시작일) */
+function mcDeadline(v){const date=String(v.fdate||'').trim(),days=String(v.fd||'').trim();
+ if(/^\d{4}-\d\d-\d\d$/.test(date))return {type:'date',date};
+ if(days==='')return {type:'auto'};
+ return /^\d+$/.test(days)?{type:'days',n:+days}:{type:'bad'}}
 const MC_GROUPS=[
  ['가격 규칙 · 원가 (1켤레, 원)',[['target','원가표 대상 제품'],['upper','갑피 소재비'],['outsole','아웃솔'],['sub','부자재'],['labor','임가공비(기준)'],['packing','포장비'],['ship','운송·통관비']]],
  ['가격 규칙 · 수량, 이익, 거래 조건',[['q1','수량 ①'],['m1','임가공비 배율 ①'],['q2','수량 ② (기준 수량)'],['m2','임가공비 배율 ②'],['q3','수량 ③'],['m3','임가공비 배율 ③'],['margin','마진율(%)'],['fx','환율(원/USD)'],['terms','거래 조건'],['pay','결제조건 제안']]],
@@ -731,10 +736,19 @@ function mcBuild(v,changed){
  const at=n=>n===0?'납기':'납기-'+n+'일';
  let s7='## 7. 일정 규칙\n바이어 납기에서 거꾸로 계산한다.\n\n| 순서 | 단계 | 일수 | 날짜 |\n|---|---|---|---|\n';
  s7+=names.map((n,i)=>'| '+(i+1)+' | '+n+' | '+(d[i]===null?NA:d[i])+' | '+(okDays?at(left(i))+' ~ '+at(left(i+1)):NA)+' |').join('\n')+'\n\n';
- s7+=okDays?'- 공장 납품기한 = 입고검사 시작일('+at(left(2))+')\n':'- 일수에 빈 값이 있으면 일정과 납품기한을 "확인 필요"로 둔다.\n';
+ const dl=mcDeadline(v);
+ if(!okDays)s7+='- 일수에 빈 값이 있으면 일정과 납품기한을 "확인 필요"로 둔다.\n';
+ if(dl.type==='auto'){if(okDays)s7+='- 공장 납품기한 = 입고검사 시작일('+at(left(2))+')\n'}
+ else{
+  if(dl.type==='date')s7+='- **공장 납품기한 = '+dl.date+'** (이번 주문에서 직접 정한 날짜. 다른 주문에는 쓰지 말고 납품기한을 다시 확인한다.)\n';
+  else if(dl.type==='days')s7+='- **공장 납품기한 = '+at(dl.n)+'** (직접 정한 규칙)\n';
+  else s7+='- 공장 납품기한 = '+NA+'\n';
+  s7+='- 공장 납품기한이 입고검사 시작일'+(okDays?'('+at(left(2))+')':'')+'보다 늦으면 "검사·출하 일정이 부족합니다"라고, 빠르면 "본생산 기간이 줄어듭니다"라고 일정 맨 위에 알린다.\n';
+  head=head.replace('납품기한은 일정의 입고검사 시작일','납품기한은 7번 일정 규칙의 공장 납품기한');
+ }
  s7+='- 샘플 승인 시작일이 기준일보다 과거면 "이미 늦은 일정"이라고 맨 위에 경고한다.\n- 기준일을 모르면 날짜는 계산하되 상태는 "확인 필요"\n- 납기가 날짜가 아니면(예: "1월 말", "3월 대회 전") 정확한 날짜를 확인하기 전까지 일정을 "확인 필요"로 둔다.\n';
  if(okDays){const md=n=>{const t=new Date(Date.UTC(2026,11,20)-n*864e5);return String(t.getUTCMonth()+1).padStart(2,'0')+'/'+String(t.getUTCDate()).padStart(2,'0')};
-  s7+='- 확인용: 납기 2026-12-20 → 샘플 승인 '+md(left(0))+' 시작, 본생산 '+md(left(1))+'~'+md(left(2))+', 공장 납품기한 '+md(left(2))+'\n'}
+  s7+='- 확인용: 납기 2026-12-20 → 샘플 승인 '+md(left(0))+' 시작, 본생산 '+md(left(1))+'~'+md(left(2))+(dl.type==='auto'?', 공장 납품기한 '+md(left(2)):dl.type==='days'?', 공장 납품기한 '+md(dl.n):'')+'\n'}
  return head+s5+s6+s7}
 /* 지금 저장·복사할 글: 직접 고친 글 > 입력값으로 만든 글 > 원본 */
 function mcAuto(){const v=mcVals();if(!mcChanged(v))return MCARD;const w=mcCopy(v);delete w.only;return mcBuild(v,mcChanged(w))}
@@ -758,7 +772,16 @@ function mcPlanHTML(){
  const at=i=>day(due-left(i)*864e5),now=new Date(),today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
  return (due-left(0)*864e5<today?box('red','<b>이미 늦은 일정입니다.</b> 샘플 승인을 '+at(0)+'에 시작해야 하는데 오늘('+day(today)+')보다 앞 날짜입니다.'):'')
   +'<div class="tw">'+tbl(['단계','일수','시작','끝'],['샘플 승인','본생산','입고검사','출하 준비','여유일'].map((n,i)=>[n,d[i],at(i),at(i+1)]))+'</div>'
-  +'<p><b>공장 납품기한: '+at(2)+'</b> · 납기: '+day(due)+'</p>'}
+  +mcLimitHTML(mcDeadline(v),due,due-left(2)*864e5,day)}
+/* 미리 보기의 공장 납품기한 줄과, 직접 정한 기한이 일정과 어긋날 때의 안내 */
+function mcLimitHTML(dl,due,inspect,day){
+ if(dl.type==='bad')return '<p><b>공장 납품기한: 확인 필요</b> (며칠 전 칸에는 숫자만 입력) · 납기: '+day(due)+'</p>';
+ const fx=dl.type==='date'?/^(\d+)-(\d+)-(\d+)$/.exec(dl.date):null;
+ const lim=fx?Date.UTC(+fx[1],fx[2]-1,+fx[3]):dl.type==='days'?due-dl.n*864e5:inspect,gap=Math.round((lim-inspect)/864e5);
+ const how={date:'직접 지정한 날짜',days:'납기 '+dl.n+'일 전',auto:'자동: 입고검사 시작일'}[dl.type];
+ return (gap>0?box('red','<b>검사·출하 일정이 부족합니다.</b> 공장 납품기한이 입고검사 시작 예정일('+day(inspect)+')보다 '+gap+'일 늦습니다.'):'')
+  +(gap<0?box('gold','<b>본생산 기간이 줄어듭니다.</b> 공장 납품기한이 본생산 종료 예정일('+day(inspect)+')보다 '+(-gap)+'일 빠릅니다.'):'')
+  +'<p><b>공장 납품기한: '+day(lim)+'</b> ('+how+') · 납기: '+day(due)+'</p>'}
 function mcFormHTML(){const v=mcVals();
  const prod=v.products.map((p,i)=>'<details><summary>제품 '+(i+1)+' · <span data-pname="'+i+'">'+esc((p.code+' '+p.name).trim()||'새 제품')+'</span></summary><div class="in"><div class="calc">'
   +MC_COLS.map(c=>mcField(c[0],c[1],p[c[0]]||'','data-mp="'+i+'" data-k="'+c[0]+'"')).join('')
@@ -767,6 +790,7 @@ function mcFormHTML(){const v=mcVals();
  +'<div class="box form"><div class="calc">'+mcField('company','회사 이름',v.company,'data-mf="company"')+'</div></div>'
  +'<h3>우리 제품 정보</h3><div class="box"><b>마스터카드에 넣을 제품</b> · 하나만 넣으려면 그 제품 버튼을 누릅니다.<div id="mcPick">'+mcPickHTML()+'</div></div>'+prod+'<p><button type="button" class="btn ghost" id="mcAdd">+ 제품 추가</button></p>'
  +MC_GROUPS.map(g=>'<h3>'+g[0]+'</h3><div class="box form"><div class="calc">'+g[1].map(f=>mcField(f[0],f[1],v[f[0]],'data-mf="'+f[0]+'"')).join('')+'</div></div>').join('')
+ +'<div class="box form"><b>공장 납품기한 직접 정하기 (선택)</b><div class="calc">'+mcField('fd','① 납기 며칠 전',v.fd,'data-mf="fd" inputmode="numeric" placeholder="예: 15"')+'<label>② 날짜 직접 지정<input type="date" data-mf="fdate" value="'+esc(v.fdate)+'"></label></div><p class="pg-meta">둘 다 비우면 입고검사 시작일로 자동 계산합니다. 둘 다 넣으면 ② 날짜를 씁니다. ② 날짜는 카드에 저장되므로 주문이 바뀌면 지워 주세요.</p><p><button type="button" class="pg-reset" id="mcFdClear">납품기한 지정 지우기</button></p></div>'
  +'<div class="box form"><div class="calc"><label>납기 날짜로 일정 미리 보기<input type="date" id="mcDue" value="'+esc(mcDue)+'"></label></div><p class="pg-meta">위 일수가 맞는지 보는 칸입니다. 납기 날짜는 마스터카드에 저장되지 않습니다.</p><div id="mcPlan" aria-live="polite">'+mcPlanHTML()+'</div></div>'
  +'<p class="pg-hint">입력하는 즉시 아래 마스터카드에 반영됩니다. 빈 칸은 "확인 필요"가 됩니다. 실습 엑셀 파일의 숫자는 바뀌지 않습니다.</p>'
  +'<p><button type="button" class="pg-reset" id="mcReset">↺ 입력값을 기본값으로</button></p>'}
@@ -789,6 +813,7 @@ function mcClick(t){
  const pick=t.closest('[data-ponly]');
  if(pick){const v=mcVals(),n=+pick.dataset.ponly;if(n<0)delete v.only;else v.only=n;mcSet(v);
   if(LS.get('mct',null)!==null)toast('직접 고친 글에는 반영되지 않아요');return}
+ if(t.id==='mcFdClear'){const v=mcVals();v.fd='';v.fdate='';mcSet(v);mcRedraw();return}
  if(t.id==='mcAdd'){const v=mcVals();v.products.push(Object.fromEntries(MC_COLS.map(c=>[c[0],''])));mcSet(v);mcRedraw(v.products.length-1)}
  else if(t.dataset.pdel!==undefined){const v=mcVals(),p=v.products[+t.dataset.pdel];if(!confirm('"'+((p.code+' '+p.name).trim()||'새 제품')+'" 제품을 지울까요?'))return;v.products.splice(+t.dataset.pdel,1);if(v.only===+t.dataset.pdel)delete v.only;else if(v.only>+t.dataset.pdel)v.only--;mcSet(v);mcRedraw()}
  else if(t.id==='mcReset'){if(confirm('입력한 값을 모두 지우고 기본값으로 되돌릴까요?')){try{localStorage.removeItem('ggo:mcv')}catch(e){}mcRedraw();toast('기본값으로 되돌렸어요')}}
